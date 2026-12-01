@@ -1,5 +1,5 @@
-== EVIDENCIA alumno=E022 hora=2026-12-01T14:18:38Z origen=04-tres-miradas
-== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-01T14:14:52 scn=6256600
+== EVIDENCIA alumno=E022 hora=2026-12-01T14:42:23Z origen=04-tres-miradas
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-01T14:14:52 scn=6265256
 ################ Mirada 1 · C##OPS_RO en CDB$ROOT (con CONTAINER_DATA = ALL) ################
 
 USUARIO        CONTENEDOR
@@ -21,12 +21,12 @@ ALL_USERS (los que veo)                37
     CON_ID  CDB_USERS
 ---------- ----------
          1         37
-         3         45
+         3         47
 -- V$DATAFILE (datafiles visibles):
 
  DATAFILES
 ----------
-        16
+        17
 ################ Mirada 2 · C##OPS_RO entrando por el servicio freepdb1 ################
 
 USUARIO        CONTENEDOR
@@ -37,22 +37,22 @@ VISTA                               FILAS
 ------------------------------ ----------
 USER_TABLES (lo mío)                    0
 ALL_TABLES de ADMIN_ACADEMIA            0
-ALL_USERS (los que veo)                45
+ALL_USERS (los que veo)                47
 -- DBA_USERS (todo el contenedor actual):
 
  DBA_USERS
 ----------
-        45
+        47
 -- CDB_USERS por contenedor (todos los contenedores que tengo permitido ver):
 
     CON_ID  CDB_USERS
 ---------- ----------
-         3         45
+         3         47
 -- V$DATAFILE (datafiles visibles):
 
  DATAFILES
 ----------
-         9
+        10
 ################ Mirada 3 · APP_ACADEMIA por academia_app (cuenta de aplicación, sin catálogo) ################
 
 USUARIO        CONTENEDOR
@@ -63,7 +63,7 @@ VISTA                               FILAS
 ------------------------------ ----------
 USER_TABLES (lo mío)                    0
 ALL_TABLES de ADMIN_ACADEMIA            1
-ALL_USERS (los que veo)                45
+ALL_USERS (los que veo)                47
 -- DBA_USERS (todo el contenedor actual):
 
 Error starting at line : 15 File @ file:/home/pedro/oracle-database-lab/scripts/lab6/04-tres-miradas.sql
