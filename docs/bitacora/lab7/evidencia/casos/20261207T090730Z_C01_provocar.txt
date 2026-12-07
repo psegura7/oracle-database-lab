@@ -1,0 +1,32 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:07:30Z origen=t6/C01_provocar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6346479
+DELETE FROM t6.app_log WHERE etq LIKE 'C01%'
+               *
+ERROR at line 1:
+ORA-00942: table or view "T6"."APP_LOG" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+DECLARE n NUMBER; BEGIN SELECT COUNT(*) INTO n FROM dba_tables WHERE owner='T6' AND table_name='C01_TANDA';
+*
+ERROR at line 1:
+ORA-01918: user 'T6' does not exist
+ORA-06512: at line 2
+Help: https://docs.oracle.com/error-help/db/ora-01918/
+DELETE FROM t6.c01_tanda
+               *
+ERROR at line 1:
+ORA-00942: table or view "T6"."C01_TANDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+==================== Referencia: 1 sesión de la aplicación (lo normal de un martes) ====================
+   carga C01_N1: 1 sesiones de la aplicación durante 20 s ...
+   !! error en la carga:
+      1 ORA-01017: invalid credential or not authorized; logon denied
+   carga C01_N1 terminada
+
+==================== Hora punta: el pool de la web abre 8 sesiones a la vez («para aguantar más») ====================
+   carga C01_N8: 8 sesiones de la aplicación durante 40 s ...
+   !! error en la carga:
+      8 ORA-01017: invalid credential or not authorized; logon denied
+   carga C01_N8 terminada
+
+-- Hecho. La web dice que «va lenta». Siguiente fase: caso C01 entender

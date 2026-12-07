@@ -1,0 +1,33 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:15:38Z origen=t6/C17_provocar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6347853
+
+==================== Línea base del incidente: instantánea AWR, la web en producción (V1) y otra instantánea ====================
+
+-- Instantánea AWR inicial
+INSERTINTOt6.c17_snapVALUES('V1_INI',s,SYSTIMESTAMP);
+*
+ERRORatline4:
+ORA-06550:line4,column18:
+PL/SQL:ORA-00942:tableorviewdoesnotexist
+ORA-06550:line4,column3:
+PL/SQL:SQLStatementignored
+Help:https://docs.oracle.com/error-help/db/ora-06550/
+   carga C17_V1: 3 sesiones de la aplicación durante 120 s ...
+   !! error en la carga:
+      3 ORA-01017: invalid credential or not authorized; logon denied
+   carga C17_V1 terminada
+
+-- Instantánea AWR final
+INSERTINTOt6.c17_snapVALUES('V1_FIN',s,SYSTIMESTAMP);
+*
+ERRORatline4:
+ORA-06550:line4,column18:
+PL/SQL:ORA-00942:tableorviewdoesnotexist
+ORA-06550:line4,column3:
+PL/SQL:SQLStatementignored
+Help:https://docs.oracle.com/error-help/db/ora-06550/
+
+-- Hecho. Atención al cliente ha abierto el INC-604. Siguiente fase: caso C17 entender
+
+-- Línea base ANTES de tocar nada (runbook RB-1): t6 base registrar ANTES SQL_ID C17
+Uso: t6 base registrar ETIQUETA SQL_ID [caso]

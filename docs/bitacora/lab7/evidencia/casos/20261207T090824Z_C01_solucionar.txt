@@ -1,0 +1,46 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:08:24Z origen=t6/C01_solucionar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6346509
+
+==================== Pool dimensionado: 2 sesiones de la aplicación (CPU_COUNT = 2) durante 40 s ====================
+   carga C01_N2: 2 sesiones de la aplicación durante 40 s ...
+   !! error en la carga:
+      2 ORA-01017: invalid credential or not authorized; logon denied
+   carga C01_N2 terminada
+
+==================== Línea base de la sentencia del panel (lo que se anota ANTES de tocar el SQL): t6 base registrar ====================
+   SQL_ID del panel de ventas: 
+[DBA] 
+[DBA] SYS> ALTER SESSION SET CONTAINER = FREEPDB1;
+[DBA] 
+[DBA] Session altered.
+[DBA] 
+[DBA] SYS> DELETE FROM t6.linea_base WHERE caso = 'C01';
+[DBA] DELETE FROM t6.linea_base WHERE caso = 'C01'
+[DBA]                *
+[DBA] ERROR at line 1:
+[DBA] ORA-00942: table or view "T6"."LINEA_BASE" does not exist
+[DBA] Help: https://docs.oracle.com/error-help/db/ora-00942/
+[DBA] 
+[DBA] SYS> INSERT INTO t6.linea_base (caso, etiqueta, sql_id, plan_hash, ejecuciones, ms_ejec, cpu_ms_ejec, gets_ejec, filas_ejec, nota)
+[DBA]   2  SELECT 'C01', 'panel tras C01', sql_id, plan_hash_value, executions,
+[DBA]   3         ROUND(elapsed_time / executions / 1000, 2), ROUND(cpu_time / executions / 1000, 2),
+[DBA]   4         ROUND(buffer_gets / executions), ROUND(rows_processed / executions), 'pool de 2 sesiones'
+[DBA]   5    FROM v$sqlstats WHERE sql_id = '';
+[DBA] INSERT INTO t6.linea_base (caso, etiqueta, sql_id, plan_hash, ejecuciones, ms_ejec, cpu_ms_ejec, gets_ejec, filas_ejec, nota)
+[DBA]                *
+[DBA] ERROR at line 1:
+[DBA] ORA-00942: table or view "T6"."LINEA_BASE" does not exist
+[DBA] Help: https://docs.oracle.com/error-help/db/ora-00942/
+[DBA] 
+[DBA] SYS> COMMIT;
+[DBA] 
+[DBA] Commit complete.
+[DBA] 
+[DBA] SYS> SELECT caso, etiqueta, sql_id, plan_hash, ejecuciones, ms_ejec, cpu_ms_ejec, gets_ejec FROM t6.linea_base WHERE caso = 'C01';
+[DBA] SELECT caso, etiqueta, sql_id, plan_hash, ejecuciones, ms_ejec, cpu_ms_ejec, gets_ejec FROM t6.linea_base WHERE caso = 'C01'
+[DBA]                                                                                                *
+[DBA] ERROR at line 1:
+[DBA] ORA-00942: table or view "T6"."LINEA_BASE" does not exist
+[DBA] Help: https://docs.oracle.com/error-help/db/ora-00942/
+[DBA] 
+[DBA] SYS> EXIT

@@ -1,0 +1,26 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:15:18Z origen=t6/C14_observar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6347822
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF SERVEROUTPUT ON
+  PROCEDURE cambio IS BEGIN UPDATE t6.pedido SET canal = DECODE(canal, 'W', 'A', 'A', 'W', canal) WHERE id_pedido <= 20000; ROLLBACK; END;
+                                      *
+ERROR at line 5:
+ORA-06550: line 5, column 39:
+PL/SQL: ORA-00942: table or view does not exist
+ORA-06550: line 5, column 29:
+PL/SQL: SQL Statement ignored
+Help: https://docs.oracle.com/error-help/db/ora-06550/
+
+no rows selected
+
+== Lo que debes retener ==
+1. INVISIBLE cuesta lo mismo que VISIBLE al escribir: el optimizador no lo usa, pero cada DML lo mantiene (caso C15).
+2. La prueba se hace con optimizer_use_invisible_indexes = TRUE en UNA sesión: nadie más cambia de plan.
+3. Marcha atrás inmediata y sin reconstruir: ALTER INDEX ... INVISIBLE. Borrar es la última decisión.
+4. Orden de columnas: primero las de igualdad (estado, canal) y después la de rango (fecha_pedido).
+5. Variante de examen: un índice que se va a borrar se pone antes INVISIBLE una semana y se vigila DBA_INDEX_USAGE
+(t6 indices PEDIDO). Runbook RB-3.

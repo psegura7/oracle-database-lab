@@ -1,0 +1,51 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:18:28Z origen=09-verificacion-final
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6348092
+== Parte A · Punto de partida ==
+  [OK]    copia backups/20261207T084956Z_lab7-inicio íntegra
+  [OK]    CDB abierta y en ARCHIVELOG (herencia del Lab 5) (READWRITE/ARCHIVELOG)
+  [OK]    FREEPDB1 abierta (READWRITE)
+  [OK]    kit: scripts/t6/caso.sh
+  [OK]    kit: scripts/t6/t6.sh
+  [OK]    kit: scripts/t6/incidente.sh
+  [OK]    kit: scripts/t6/instalar.sh
+  [OK]    kit: scripts/t6/casos.tsv
+  [FALLO] banco T6 (esquemas T6 y T6_APP): hay '0', se esperaba '2'  -> repasa Parte A.5 (caso --preparar)
+  [OK]    FRA al 0 %
+== Partes B a F · Los 10 casos ★ (seis fases cada uno y validar sin FALLO) ==
+  [FALLO] C01: la última validación tiene FALLO (20261207T090833Z_C01_validar.txt)  -> repasa caso C01 solucionar y caso C01 validar
+  [FALLO] C03: la última validación tiene FALLO (20261207T090938Z_C03_validar.txt)  -> repasa caso C03 solucionar y caso C03 validar
+  [FALLO] C04: la última validación tiene FALLO (20261207T091018Z_C04_validar.txt)  -> repasa caso C04 solucionar y caso C04 validar
+  [FALLO] C07: la última validación tiene FALLO (20261207T091159Z_C07_validar.txt)  -> repasa caso C07 solucionar y caso C07 validar
+  [FALLO] C08: la última validación tiene FALLO (20261207T091235Z_C08_validar.txt)  -> repasa caso C08 solucionar y caso C08 validar
+  [FALLO] C12: la última validación tiene FALLO (20261207T091339Z_C12_validar.txt)  -> repasa caso C12 solucionar y caso C12 validar
+  [FALLO] C13: la última validación tiene FALLO (20261207T091432Z_C13_validar.txt)  -> repasa caso C13 solucionar y caso C13 validar
+  [FALLO] C14: la última validación tiene FALLO (20261207T091511Z_C14_validar.txt)  -> repasa caso C14 solucionar y caso C14 validar
+  [FALLO] C17: la última validación tiene FALLO (20261207T091622Z_C17_validar.txt)  -> repasa caso C17 solucionar y caso C17 validar
+  [FALLO] C18: la última validación tiene FALLO (20261207T091710Z_C18_validar.txt)  -> repasa caso C18 solucionar y caso C18 validar
+  [FALLO] T6.LINEA_BASE tiene  medidas (se esperan al menos 2)  -> repasa C01 (t6 base registrar)
+== Parte G · Tus tres incidentes ==
+  [FALLO] INC-605: no hay evidencia de romper  -> repasa incidente INC-605 romper
+  [FALLO] INC-607: no hay evidencia de romper  -> repasa incidente INC-607 romper
+  [FALLO] INC-610: no hay evidencia de romper  -> repasa incidente INC-610 romper
+  [OK]    sin trazas activas olvidadas (0)
+  [OK]    sin parámetros del optimizador cambiados en la PDB (0)
+  [OK]    objetos inválidos en T6 (0)
+== Parte H · Respuestas, Git y uso de IA ==
+  [OK]    respuestas en docs/bitacora/lab7-respuestas.md
+  [FALLO] docs/bitacora/lab7-respuestas.md no menciona tu incidente INC-605  -> repasa Parte G
+  [FALLO] docs/bitacora/lab7-respuestas.md no menciona tu incidente INC-607  -> repasa Parte G
+  [FALLO] docs/bitacora/lab7-respuestas.md no menciona tu incidente INC-610  -> repasa Parte G
+  [FALLO] docs/bitacora/lab7-respuestas.md aún tiene «INC-6NN» sin sustituir  -> repasa Parte G
+  [OK]    config/.env fuera de Git
+  [OK]    scripts/t6/salidas fuera de Git
+  [FALLO] hay archivos de la base o trazas en Git  -> repasa .gitignore
+  [OK]    login.sql con tu código (prompt de SQLcl)
+  [OK]    código de alumno E022 en config/.env
+  [OK]    docs/bitacora/lab7-ia.md declara «No he usado IA.»
+  [OK]    primera línea: «He leído la política de uso de IA de la asignatura.»
+  [OK]    ningún archivo de agente de IA (.claude/, CLAUDE.md, AGENTS.md, .cursor/…)
+  [OK]    ningún commit con firma o coautor de IA (lab6-final..HEAD)
+  [OK]    respuestas sin marcas de texto generado
+  [OK]    68 evidencias con tu cabecera (E022) y una sola base de datos
+
+RESULTADO: 20 FALLO(S). Corrige antes de abrir el PR.
