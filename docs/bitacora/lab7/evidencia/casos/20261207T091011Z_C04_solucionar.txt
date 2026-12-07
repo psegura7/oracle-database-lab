@@ -1,0 +1,46 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:10:12Z origen=t6/C04_solucionar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6346686
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO ON
+SYS@FREE> DROP TRIGGER t6.c04_legado;
+DROP TRIGGER t6.c04_legado
+*
+ERROR at line 1:
+ORA-04080: trigger 'C04_LEGADO' does not exist
+Help: https://docs.oracle.com/error-help/db/ora-04080/
+
+SYS@FREE> SET ECHO OFF
+== 1 · El mismo informe completo, ahora con la PGA automática ==
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+Warning: You are no longer connected to ORACLE.
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+Connected.
+
+Session altered.
+
+== 2 · El informe que de verdad necesita la pantalla: las 100 primeras filas ==
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+Warning: You are no longer connected to ORACLE.
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+Connected.
+
+Session altered.
+
+SELECT modo, filas, ms, temp_escritos, temp_leidos, politica FROM t6.c04_medida ORDER BY ms DESC
+                                                                     *
+ERROR at line 1:
+ORA-00942: table or view "T6"."C04_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+

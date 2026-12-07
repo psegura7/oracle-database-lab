@@ -1,0 +1,90 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:09:51Z origen=t6/C04_provocar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6346671
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF
+
+PL/SQL procedure successfully completed.
+
+CREATE USER t6_inf IDENTIFIED BY "Casos_T6#2026x" DEFAULT TABLESPACE tbs_t6
+*
+ERROR at line 1:
+ORA-00959: tablespace 'TBS_T6' does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00959/
+
+GRANT CREATE SESSION TO t6_inf
+                        *
+ERROR at line 1:
+ORA-01917: user or role 'T6_INF' does not exist
+Help: https://docs.oracle.com/error-help/db/ora-01917/
+
+GRANT SELECT ON t6.pedido TO t6_inf
+                   *
+ERROR at line 1:
+ORA-00942: table or view "T6"."PEDIDO" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+GRANT SELECT ON sys.v_$mystat TO t6_inf
+                                 *
+ERROR at line 1:
+ORA-01917: user or role 'T6_INF' does not exist
+Help: https://docs.oracle.com/error-help/db/ora-01917/
+
+GRANT SELECT ON sys.v_$statname TO t6_inf
+                                   *
+ERROR at line 1:
+ORA-01917: user or role 'T6_INF' does not exist
+Help: https://docs.oracle.com/error-help/db/ora-01917/
+
+GRANT SELECT ON sys.v_$parameter TO t6_inf
+                                    *
+ERROR at line 1:
+ORA-01917: user or role 'T6_INF' does not exist
+Help: https://docs.oracle.com/error-help/db/ora-01917/
+
+CREATE TABLE t6.c04_medida (modo VARCHAR2(14), filas NUMBER, ms NUMBER, temp_escritos NUMBER, temp_leidos NUMBER, politica VARCHAR2(10)) TABLESPACE tbs_t6
+                                                                                                                                                    *
+ERROR at line 1:
+ORA-00959: tablespace 'TBS_T6' does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00959/
+
+GRANT INSERT ON t6.c04_medida TO t6_inf
+                   *
+ERROR at line 1:
+ORA-00942: table or view "T6"."C04_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+SYS@FREE> CREATE OR REPLACE TRIGGER t6.c04_legado AFTER LOGON ON t6_inf.SCHEMA
+  2  BEGIN
+  3    EXECUTE IMMEDIATE 'ALTER SESSION SET workarea_size_policy = MANUAL';
+  4    EXECUTE IMMEDIATE 'ALTER SESSION SET sort_area_size = 1048576';
+  5  END;
+  6  /
+CREATE OR REPLACE TRIGGER t6.c04_legado AFTER LOGON ON t6_inf.SCHEMA
+                                                              *
+ERROR at line 1:
+ORA-00942: table or view "T6_INF"."SCHEMA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+SYS@FREE> SET ECHO OFF
+== El ranking de 1 000 000 de pedidos por importe, como lo lanza la herramienta de informes ... ==
+ERROR:
+ORA-01017: invalid credential or not authorized; logon denied
+Help: https://docs.oracle.com/error-help/db/ora-01017/
+
+Warning: You are no longer connected to ORACLE.
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+Connected.
+
+Session altered.
+
+SELECT modo, filas, ms, temp_escritos, temp_leidos, politica FROM t6.c04_medida
+                                                                     *
+ERROR at line 1:
+ORA-00942: table or view "T6"."C04_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
