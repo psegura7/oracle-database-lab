@@ -1,0 +1,11 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:16:22Z origen=t6/C17_validar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6347883
+   carga C17_V2: 3 sesiones de la aplicación durante 120 s ...
+   !! error en la carga:
+      3 ORA-01017: invalid credential or not authorized; logon denied
+   carga C17_V2 terminada
+WITH t AS (SELECT etq, PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY ms) p95, COUNT(*) n FROM t6.app_log
+                                                                                                *
+ERROR at line 1:
+ORA-00942: table or view "T6"."APP_LOG" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/

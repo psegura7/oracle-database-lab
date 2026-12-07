@@ -1,0 +1,65 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:16:37Z origen=t6/C18_provocar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6347961
+
+==================== Lunes: el informe de pendientes con el histograma de ESTADO (y AWR guardando lo que pasa) ====================
+DELETE FROM t6.c18_medida WHERE etq = 'LUNES'
+               *
+ERROR at line 1:
+ORA-00942: table or view "T6"."C18_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+INSERT INTO t6.c18_medida
+               *
+ERROR at line 1:
+ORA-00942: table or view "T6"."C18_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+       || NVL(linea_base, '(ninguna)') FROM t6.c18_medida WHERE etq = 'LUNES'
+                                               *
+ERROR at line 2:
+ORA-00942: table or view "T6"."C18_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+==================== Noche: la tarea de estadísticas recoge PEDIDO con las preferencias de la tabla (SIZE 1: sin histograma) ====================
+BEGIN DBMS_STATS.SET_TABLE_PREFS('T6', 'PEDIDO', 'METHOD_OPT', 'FOR ALL COLUMNS SIZE 1'); END;
+*
+ERROR at line 1:
+ORA-20000: TABLE "T6"."PEDIDO" does not exist or insufficient privileges
+ORA-06512: at "SYS.DBMS_STATS", line 58351
+ORA-06512: at "SYS.DBMS_STATS", line 9332
+ORA-06512: at "SYS.DBMS_STATS", line 58272
+ORA-06512: at line 1
+BEGIN DBMS_STATS.GATHER_TABLE_STATS('T6', 'PEDIDO', no_invalidate => FALSE); END;
+*
+ERROR at line 1:
+ORA-20000: Unable to analyze TABLE "T6"."PEDIDO", insufficient privileges or does not exist
+ORA-06512: at "SYS.DBMS_STATS", line 45301
+ORA-06512: at "SYS.DBMS_STATS", line 44664
+ORA-06512: at "SYS.DBMS_STATS", line 44823
+ORA-06512: at "SYS.DBMS_STATS", line 45282
+ORA-06512: at line 1
+SELECT 'Preferencia METHOD_OPT de PEDIDO: ' || DBMS_STATS.GET_PREFS('METHOD_OPT', 'T6', 'PEDIDO') FROM dual
+                                               *
+ERROR at line 1:
+ORA-20000: TABLE "T6"."PEDIDO" does not exist or insufficient privileges
+ORA-06512: at "SYS.DBMS_STATS", line 58182
+ORA-06512: at "SYS.DBMS_STATS", line 9332
+ORA-06512: at "SYS.DBMS_STATS", line 58159
+ORA-06512: at line 1
+
+==================== Martes: el mismo informe ====================
+DELETE FROM t6.c18_medida WHERE etq = 'MARTES'
+               *
+ERROR at line 1:
+ORA-00942: table or view "T6"."C18_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+INSERT INTO t6.c18_medida
+               *
+ERROR at line 1:
+ORA-00942: table or view "T6"."C18_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+       || NVL(linea_base, '(ninguna)') FROM t6.c18_medida WHERE etq = 'MARTES'
+                                               *
+ERROR at line 2:
+ORA-00942: table or view "T6"."C18_MEDIDA" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+-- Hecho. Los de finanzas dicen que «el informe de pendientes tarda más desde hoy». Siguiente fase: caso C18 entender
