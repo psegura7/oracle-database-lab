@@ -1,0 +1,87 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:15:03Z origen=t6/C14_solucionar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6347815
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET SERVEROUTPUT OFF LINESIZE 170
+SYS@FREE> CREATE INDEX t6.ix_t6_c14_pend ON t6.pedido (estado, canal, fecha_pedido) INVISIBLE ONLINE TABLESPACE tbs_t6;
+CREATE INDEX t6.ix_t6_c14_pend ON t6.pedido (estado, canal, fecha_pedido) INVISIBLE ONLINE TABLESPACE tbs_t6
+                                     *
+ERROR at line 1:
+ORA-00942: table or view "T6"."PEDIDO" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+SYS@FREE> SELECT index_name, visibility, status, leaf_blocks FROM dba_indexes WHERE owner = 'T6' AND index_name = 'IX_T6_C14_PEND';
+
+no rows selected
+
+SYS@FREE> PROMPT == 1 · Invisible: el resto de sesiones (y esta) siguen igual ==
+== 1 · Invisible: el resto de sesiones (y esta) siguen igual ==
+SYS@FREE> EXPLAIN PLAN FOR SELECT COUNT(*), SUM(importe) FROM t6.pedido WHERE estado = 'P' AND canal = 'T' AND fecha_pedido >= DATE '2026-01-01';
+EXPLAIN PLAN FOR SELECT COUNT(*), SUM(importe) FROM t6.pedido WHERE estado = 'P' AND canal = 'T' AND fecha_pedido >= DATE '2026-01-01'
+                                                       *
+ERROR at line 1:
+ORA-00942: table or view "T6"."PEDIDO" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+SYS@FREE> SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY(format => 'BASIC'));
+
+PLAN_TABLE_OUTPUT
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Error: cannot fetch last explain plan from PLAN_TABLE
+
+1 row selected.
+
+SYS@FREE> PROMPT == 2 · Solo esta sesión lo ve: lo probamos con la consulta real ==
+== 2 · Solo esta sesión lo ve: lo probamos con la consulta real ==
+SYS@FREE> ALTER SESSION SET optimizer_use_invisible_indexes = TRUE;
+
+Session altered.
+
+SYS@FREE> SET TERMOUT OFF
+SYS@FREE> SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(format => 'ALLSTATS LAST -NOTE'));
+
+PLAN_TABLE_OUTPUT
+------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  3ybpkhgxf01y6, child number 0
+-------------------------------------
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY(format => 'BASIC'))
+
+Plan hash value: 2137789089
+
+--------------------------------------------------------------
+| Id  | Operation                         | Name    | E-Rows |
+--------------------------------------------------------------
+|   0 | SELECT STATEMENT                  |         |        |
+|   1 |  COLLECTION ITERATOR PICKLER FETCH| DISPLAY |   8168 |
+--------------------------------------------------------------
+
+13 rows selected.
+
+SYS@FREE> ALTER SESSION SET optimizer_use_invisible_indexes = FALSE;
+
+Session altered.
+
+SYS@FREE> PROMPT == 3 · La prueba convence: se publica para todos ==
+== 3 · La prueba convence: se publica para todos ==
+SYS@FREE> ALTER INDEX t6.ix_t6_c14_pend VISIBLE;
+ALTER INDEX t6.ix_t6_c14_pend VISIBLE
+*
+ERROR at line 1:
+ORA-01418: specified index does not exist
+Help: https://docs.oracle.com/error-help/db/ora-01418/
+
+SYS@FREE> SET ECHO OFF
+    SELECT /*+ t6_c14_panel_v2 */ COUNT(*), SUM(importe) INTO n, s FROM t6.pedido
+                                                                           *
+ERROR at line 5:
+ORA-06550: line 5, column 76:
+PL/SQL: ORA-00942: table or view does not exist
+ORA-06550: line 5, column 5:
+PL/SQL: SQL Statement ignored
+Help: https://docs.oracle.com/error-help/db/ora-06550/
+
+no rows selected
+

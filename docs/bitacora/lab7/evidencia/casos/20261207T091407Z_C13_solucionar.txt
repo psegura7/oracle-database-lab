@@ -1,0 +1,98 @@
+== EVIDENCIA alumno=E022 hora=2026-12-07T09:14:07Z origen=t6/C13_solucionar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-07T08:52:18 scn=6347715
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET SERVEROUTPUT OFF
+SYS@FREE> COLUMN tipo FORMAT A10
+SYS@FREE> PROMPT == 1 · Recoger como PENDIENTES (PUBLISH = FALSE): nadie las usa todavía ==
+== 1 · Recoger como PENDIENTES (PUBLISH = FALSE): nadie las usa todavía ==
+SYS@FREE> EXEC DBMS_STATS.SET_TABLE_PREFS('T6', 'PEDIDO', 'PUBLISH', 'FALSE')
+BEGIN DBMS_STATS.SET_TABLE_PREFS('T6', 'PEDIDO', 'PUBLISH', 'FALSE'); END;
+
+*
+ERROR at line 1:
+ORA-20000: TABLE "T6"."PEDIDO" does not exist or insufficient privileges
+ORA-06512: at "SYS.DBMS_STATS", line 58351
+ORA-06512: at "SYS.DBMS_STATS", line 9332
+ORA-06512: at "SYS.DBMS_STATS", line 58272
+ORA-06512: at line 1
+
+SYS@FREE> EXEC DBMS_STATS.GATHER_TABLE_STATS('T6', 'PEDIDO', method_opt => 'FOR ALL COLUMNS SIZE 1 FOR COLUMNS estado SIZE 254')
+BEGIN DBMS_STATS.GATHER_TABLE_STATS('T6', 'PEDIDO', method_opt => 'FOR ALL COLUMNS SIZE 1 FOR COLUMNS estado SIZE 254'); END;
+
+*
+ERROR at line 1:
+ORA-20000: Unable to analyze TABLE "T6"."PEDIDO", insufficient privileges or does not exist
+ORA-06512: at "SYS.DBMS_STATS", line 45301
+ORA-06512: at "SYS.DBMS_STATS", line 44664
+ORA-06512: at "SYS.DBMS_STATS", line 44823
+ORA-06512: at "SYS.DBMS_STATS", line 45282
+ORA-06512: at line 1
+
+SYS@FREE> SELECT 'publicadas' AS tipo, num_rows, last_analyzed FROM dba_tab_statistics WHERE owner = 'T6' AND table_name = 'PEDIDO'
+  2  UNION ALL
+  3  SELECT 'pendientes', num_rows, last_analyzed FROM dba_tab_pending_stats WHERE owner = 'T6' AND table_name = 'PEDIDO' AND partition_name IS NULL;
+
+no rows selected
+
+SYS@FREE> PROMPT == 2 · Probarlas SOLO en esta sesión ==
+== 2 · Probarlas SOLO en esta sesión ==
+SYS@FREE> DELETE FROM plan_table;
+
+0 rows deleted.
+
+SYS@FREE> ALTER SESSION SET optimizer_use_pending_statistics = TRUE;
+
+Session altered.
+
+SYS@FREE> EXPLAIN PLAN FOR SELECT * FROM t6.pedido WHERE estado = 'E';
+EXPLAIN PLAN FOR SELECT * FROM t6.pedido WHERE estado = 'E'
+                                  *
+ERROR at line 1:
+ORA-00942: table or view "T6"."PEDIDO" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+SYS@FREE> SELECT cardinality AS estimadas_con_pendientes FROM plan_table WHERE id = 1;
+
+no rows selected
+
+SYS@FREE> ALTER SESSION SET optimizer_use_pending_statistics = FALSE;
+
+Session altered.
+
+SYS@FREE> ROLLBACK;
+
+Rollback complete.
+
+SYS@FREE> PROMPT == 3 · La prueba es buena: publicar, y la preferencia vuelve a TRUE ==
+== 3 · La prueba es buena: publicar, y la preferencia vuelve a TRUE ==
+SYS@FREE> EXEC DBMS_STATS.PUBLISH_PENDING_STATS('T6', 'PEDIDO')
+BEGIN DBMS_STATS.PUBLISH_PENDING_STATS('T6', 'PEDIDO'); END;
+
+*
+ERROR at line 1:
+ORA-20000: TABLE "T6"."PEDIDO" does not exist or insufficient privileges
+ORA-06512: at "SYS.DBMS_STATS", line 59685
+ORA-06512: at "SYS.DBMS_STATS", line 9332
+ORA-06512: at "SYS.DBMS_STATS", line 59595
+ORA-06512: at line 1
+
+SYS@FREE> EXEC DBMS_STATS.SET_TABLE_PREFS('T6', 'PEDIDO', 'PUBLISH', 'TRUE')
+BEGIN DBMS_STATS.SET_TABLE_PREFS('T6', 'PEDIDO', 'PUBLISH', 'TRUE'); END;
+
+*
+ERROR at line 1:
+ORA-20000: TABLE "T6"."PEDIDO" does not exist or insufficient privileges
+ORA-06512: at "SYS.DBMS_STATS", line 58351
+ORA-06512: at "SYS.DBMS_STATS", line 9332
+ORA-06512: at "SYS.DBMS_STATS", line 58272
+ORA-06512: at line 1
+
+SYS@FREE> SELECT num_rows, last_analyzed, stale_stats FROM dba_tab_statistics WHERE owner = 'T6' AND table_name = 'PEDIDO';
+
+no rows selected
+
+SYS@FREE> EXIT
