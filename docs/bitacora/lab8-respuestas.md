@@ -175,7 +175,40 @@ Respecto a la tabla U8.CUENTA, el UPDATE que tenía abierto S1 (SID 182) manten�
 
 ## Parte B · C14 · Lectura consistente del cuadre
 1. DIFERENCIA con READ COMMITTED, con SERIALIZABLE y con READ ONLY. ¿Por qué cambia, si cada consulta es consistente por sí sola?
+
+En las pruebas del informe de cuadre (que suma saldo dos veces mientras en medio se confirma un ingreso de 500 sobre la cuenta 1):
+
+Con READ COMMITTED, salió DIFERENCIA=500.
+
+Con SERIALIZABLE, salió DIFERENCIA=0.
+
+Con READ ONLY (SET TRANSACTION READ ONLY;), también salió DIFERENCIA=0 (y en validar se comprobó DIFERENCIA=0 con el ingreso de 500 confirmado, dejando el saldo de la cuenta 1 en 1500).
+
+Aunque cada consulta individual en Oracle es consistente por sí sola (lee la foto confirmada en el momento en que empieza esa sentencia concreta), en READ COMMITTED cada SELECT toma su propia instantánea: entre la primera suma (:t1) y la segunda suma, otra sesión confirmó el ingreso de 500, por lo que el segundo SELECT ya ve ese cambio y la resta da 500. En cambio, tanto SERIALIZABLE como SET TRANSACTION READ ONLY fijan la foto/SCN de la transacción, haciendo que todas las consultas de esa transacción vean el mismo estado consistente aunque otras transacciones confirmen cambios mientras tanto.
+
+== EVIDENCIA alumno=E022 hora=2026-12-15T10:53:15Z origen=t8/C14_entender
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T09:47:42 scn=6364212
+
+== EVIDENCIA alumno=E022 hora=2026-12-15T10:53:21Z origen=t8/C14_diagnosticar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T09:47:42 scn=6364228
+
+== EVIDENCIA alumno=E022 hora=2026-12-15T10:53:27Z origen=t8/C14_validar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T09:47:42 scn=6364243
+
 2. ¿Qué error dio el UPDATE dentro de READ ONLY? ¿Qué precio tiene alargar una transacción de solo lectura (piensa en el undo y en ORA-01555)?
+
+Al intentar ejecutar un UPDATE (UPDATE cuenta SET saldo = saldo WHERE id_cuenta = 1;) dentro de una transacción READ ONLY, Oracle devolvió el error ORA-01456 (ORA-01456: may not perform insert, delete, update operation inside a READ ONLY transaction), porque una transacción de solo lectura prohíbe cualquier operación de escritura.
+
+Alargar mucho una transacción de solo lectura obliga a Oracle a mantener durante más tiempo las imágenes anteriores de los datos modificados en el espacio UNDO (UNDOTBS1, con undo_retention = 900 en la prueba) para poder reconstruir la foto inicial de la transacción. Si la transacción dura tanto o hay suficiente actividad de escritura que reutiliza/sobrescribe el espacio UNDO antes de que la consulta termine de leer esos bloques antiguos, Oracle no puede reconstruir la lectura consistente y aparece ORA-01555: snapshot too old.
+
+== EVIDENCIA alumno=E022 hora=2026-12-15T10:53:21Z origen=t8/C14_diagnosticar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T09:47:42 scn=6364228
+
+== EVIDENCIA alumno=E022 hora=2026-12-15T10:53:22Z origen=t8/C14_solucionar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T09:47:42 scn=6364229
+
+== EVIDENCIA alumno=E022 hora=2026-12-15T10:53:28Z origen=t8/C14_observar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T09:47:42 scn=6364247
 
 ## Parte C · C05 · ORA-01555
 1. Tamaño del undo, AUTOEXTENSIBLE, UNDO_RETENTION y a qué segundo falló el informe. ¿Qué dicen MAXQUERYLEN y SSOLDERRCNT de V$UNDOSTAT?
