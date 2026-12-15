@@ -337,22 +337,32 @@ Al cambiar en caliente el tablespace de undo a UNDO_L8B (ALTER SYSTEM SET undo_t
 == EVIDENCIA alumno=E022 hora=2026-12-15T11:12:23Z origen=t8/C15_observar
 == EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T11:05:45 scn=7371659
 
-## Parte D · Incidente 1 · INC-8NN
-- **Síntoma (con números):**
-- **Pasos del PB-8 seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita) y qué precio aceptas:**
+## Parte D · Incidente 1 · INC-801
+- **Síntoma (con números):*Desde las 11:00 ninguna transferencia de la cuenta 122 termina y la operación se queda bloqueada sin devolver error; al comprobar el estado inicial hay 4 sesiones esperando por un bloqueo de fila (enq: TX - row lock contention), las 3 transferencias de +5 € están pendientes de confirmarse (el saldo de la cuenta 122 sigue en 1000 en lugar de 1015) y el parámetro de prevención MAX_IDLE_BLOCKER_TIME está en 0 minutos.*
+- **Pasos del PB-8 seguidos (herramientas y vistas):*Se inyectó y diagnosticó el incidente con incidente8 INC-801 romper, incidente8 INC-801 pistas e incidente8 INC-801 verificar; después se ejecutó t8 bloqueos (apoyado en las vistas V$SESSION y V$LOCK de la PDB FREEPDB1) para inspeccionar el árbol de bloqueos, el evento de espera (enq: TX - row lock contention), el objeto afectado (CUENTA) y los campos STATUS, SEG_ESTADO (LAST_CALL_ET), MODULO y ACCION de la sesión bloqueadora raíz.*
+- **Causa raíz:*La sesión raíz 65,11433 del usuario U8 (MODULO=INC-801, ACCION=pantalla) dejó una transacción abierta sobre la fila de la cuenta 122 y quedó abandonada en estado INACTIVE durante 207 segundos (SQL*Net message from client), reteniendo el bloqueo exclusivo de fila (TX) e impidiendo que avanzaran las sesiones de transferencia sobre esa misma cuenta.*
+- **Arreglo aplicado (órdenes exactas) y por qué ese:*Se eligió terminar la sesión abandonada porque llevaba 207 segundos inactiva desde una pantalla de ajustes sin estar ejecutando trabajo real, liberando así su transacción inconclusa para desbloquear la fila de la cuenta 122 y permitir que las tres transferencias pendientes de +5 € se completaran y confirmaran, además de configurar MAX_IDLE_BLOCKER_TIME a 5 minutos para evitar que vuelva a repetirse:ALTER SESSION SET CONTAINER = FREEPDB1;
+ALTER SYSTEM KILL SESSION '65,11433' IMMEDIATE;
+ALTER SYSTEM SET max_idle_blocker_time = 5 SCOPE = BOTH;*
+- **Verificación (archivo de evidencia con todo OK):*== EVIDENCIA alumno=E022 hora=2026-12-15T11:33:39Z origen=t8/INC-801_verificar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T11:05:45 scn=7373576*
+- **Prevención (qué evitaría que se repita) y qué precio aceptas:*Configurar el parámetro MAX_IDLE_BLOCKER_TIME = 5 (minutos) hace que Oracle termine automáticamente cualquier sesión que mantenga bloqueos activos mientras permanece inactiva más de 5 minutos, evitando que una sesión olvidada o abandonada (como la sesión 65,11433 en estado INACTIVE) bloquee a otras operaciones. El precio que se acepta es que cualquier sesión que tenga un bloqueo y supere los 5 minutos de inactividad será desconectada y verá revertida (ROLLBACK) su transacción sin confirmar, obligando a reconectar o reintentar la operación si no se cerró a tiempo.*
 
-## Parte D · Incidente 2 · INC-8NN
-- **Síntoma (con números):**
-- **Pasos del PB-8 seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita) y qué precio aceptas:**
+## Parte D · Incidente 2· INC-808
+- **Síntoma (con números):*La campaña de marketing sale vacía (0 clientes devueltos en lugar de los 1200 clientes esperados con segmento válido y no vetado), a pesar de existir el segmento vetado PREMIUM y 1 fila con NULL en la tabla de vetados.*
+- **Pasos del PB-8 seguidos (herramientas y vistas):*Se inyectó y revisó el incidente con incidente8 INC-808 romper, incidente8 INC-808 pistas e incidente8 INC-808 verificar; dentro de la PDB FREEPDB1 se consultaron DBA_VIEWS (para obtener la definición actual de U8.V_CAMPANA) y la tabla U8.SEGMENTO_VETADO (para comprobar los valores de SEGMENTO y la presencia del registro NULL), validando posteriormente el conteo de la vista y ejecutando incidente8 INC-808 verificar.*
+- **Causa raíz:La vista U8.V_CAMPANA filtraba con WHERE segmento NOT IN (SELECT segmento FROM u8.segmento_vetado), y U8.SEGMENTO_VETADO contenía una fila con SEGMENTO IS NULL; en SQL, la lógica de tres valores hace que NOT IN con un NULL en la subconsulta devuelva UNKNOWN para todas las filas y deje vacía la campaña.**
+- **Arreglo aplicado (órdenes exactas) y por qué ese:Se reescribió la vista U8.V_CAMPANA usando NOT EXISTS (junto con c.segmento IS NOT NULL) en lugar de NOT IN, porque NOT EXISTS evalúa de forma segura la existencia de coincidencia sin que el NULL de U8.SEGMENTO_VETADO anule el resultado y sin necesidad de borrar datos de la tabla de vetados**
+- **Verificación (archivo de evidencia con todo OK):== EVIDENCIA alumno=E022 hora=2026-12-15T11:45:22Z origen=t8/INC-808_verificar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T11:05:45 scn=7374588**
+- **Prevención (qué evitaría que se repita) y qué precio aceptas:Evitar el uso de NOT IN sobre columnas o subconsultas que puedan contener valores NULL—sustituyéndolo por NOT EXISTS o filtrando explícitamente IS NOT NULL—y aplicar validaciones/restricciones de integridad o revisiones de código en vistas impide que un dato NULL vacíe campañas o informes. El precio aceptado es escribir consultas un poco más largas y explícitas (NOT EXISTS y comprobación de IS NOT NULL), lo que puede requerir algo más de atención en la revisión de SQL, a cambio de evitar resultados vacíos silenciosos cuando entran datos incompletos.**
+
 
 ## Parte E · Reflexión
 1. De los once casos ★, ¿cuál se parece más a algo que hayas visto en una aplicación real o en tus prácticas? ¿Qué harías distinto ahora?
+
+El caso de bloqueos de filas (enq: TX - row lock contention por sesiones abiertas/inactivas que retienen una transacción sin confirmar, como el escenario base de C01 en INC-801) es el que más se parece a lo que he visto en las prácticas de clase y en proyectos de asignatura donde varias peticiones o terminales tocan los mismos registros de una tabla. Antes, cuando algo se quedaba colgado en una prueba o aplicación de práctica, tendía a reiniciar el servicio o el contenedor de golpe sin mirar quién estaba bloqueando ni cuánto llevaba inactivo. Ahora haría distinto empezar siempre por revisar el árbol de bloqueos y las vistas dinámicas (V$SESSION, V$LOCK) para identificar la sesión bloqueadora raíz, comprobar su estado real y su tiempo de inactividad antes de cortar nada, y configurar parámetros o controles de sesión (como MAX_IDLE_BLOCKER_TIME) para que una sesión olvidada no paralice al resto.
+
 2. Un caso sin ★ (C07, C08, C10 o C11) que hayas hecho y qué aprendiste de él (opcional, cuenta para la certificación).
+
+De los casos sin ★ (C07, C08, C10 o C11), he trabajado C07 (el del filtro con NOT IN sobre una subconsulta o tabla que contiene un valor NULL, base de INC-808). Aprendí lo traicionero que es NOT IN en SQL cuando hay un NULL en los datos: aunque a simple vista la consulta parezca lógica, la lógica de tres valores hace que la condición devuelva UNKNOWN y deje una vista o consulta vacía (0 filas) sin lanzar ningún error. También aprendí a no "arreglarlo" borrando datos válidos de la tabla solo para que salga el resultado, sino resolviéndolo bien en la consulta con NOT EXISTS y comprobando explícitamente IS NOT NULL cuando corresponda.

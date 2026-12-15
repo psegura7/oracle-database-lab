@@ -1,0 +1,6 @@
+== EVIDENCIA alumno=E022 hora=2026-12-15T11:35:58Z origen=t8/INC-808_verificar
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T11:05:45 scn=7374052
+== INC-808 · verificar · alumno E022 · semilla 22
+OK    Incidente INC-808 roto para E022 (semilla 22) el 2026-12-15 11:23 · segmento vetado PREMIUM
+FALLO clientes de la campaña (con segmento y no vetado): hay '0', se esperaba '1200'
+OK    la lista de vetados sigue teniendo su NULL (no se arregla borrando datos) (1)

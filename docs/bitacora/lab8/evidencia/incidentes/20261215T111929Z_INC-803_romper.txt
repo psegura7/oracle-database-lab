@@ -1,0 +1,4 @@
+== EVIDENCIA alumno=E022 hora=2026-12-15T11:19:29Z origen=t8/INC-803_romper
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T11:05:45 scn=7371998
+== INC-803 · romper · alumno E022 · semilla 22
+Roto: la baja de la cuenta 10122 no termina.
