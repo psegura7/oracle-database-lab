@@ -1,0 +1,4 @@
+== EVIDENCIA alumno=E022 hora=2026-12-15T11:23:30Z origen=t8/INC-801_romper
+== EVIDENCIA contenedor=8b616689b839 dbid=1509902213 arranque=2026-12-15T11:05:45 scn=7373019
+== INC-801 · romper · alumno E022 · semilla 22
+Roto: las transferencias de la cuenta 122 no terminan.
